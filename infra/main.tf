@@ -46,7 +46,7 @@ locals {
   service_uris = {
     app = coalesce(
       var.app_url,
-      "https://${local.services.app}-${module.project.number}.${var.region}.run.app"
+      "https://major-commitments-${module.project.number}.${var.region}.run.app"
     )
   }
 }
