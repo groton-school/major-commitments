@@ -17,7 +17,7 @@ import { credentials } from './Credentials';
 export type Tokens = TokenEndpointResponse & TokenEndpointResponseHelpers;
 
 export class TokenManager implements Client.TokenStore {
-  private REFRESH_TOKEN = 'VERACROSS_REFRESH_TOKEN';
+  private static readonly REFRESH_TOKEN = 'VERACROSS_REFRESH_TOKEN';
   private tokens: Tokens | undefined = undefined;
   private state: string | undefined = undefined;
   private code_verifier: string | undefined = undefined;
@@ -104,7 +104,7 @@ export class TokenManager implements Client.TokenStore {
   private async store(tokens?: Tokens) {
     if (tokens?.refresh_token) {
       LazySecrets.init({ fallback: true });
-      await LazySecrets.set(this.REFRESH_TOKEN, tokens.refresh_token);
+      await LazySecrets.set(TokenManager.REFRESH_TOKEN, tokens.refresh_token);
     }
     return tokens;
   }
@@ -113,14 +113,20 @@ export class TokenManager implements Client.TokenStore {
     if (!this.tokens) {
       LazySecrets.init({ fallback: true });
       this.tokens = await this.refresh(
-        await LazySecrets.get<string>(this.REFRESH_TOKEN)
+        await LazySecrets.get<string>(TokenManager.REFRESH_TOKEN)
       );
+      if (!this.tokens) {
+        throw new Error( 'No stored tokens available');
+      }
     }
-    if (!this.tokens) {
-      throw new Error('No refresh token received');
-    } else {
-      return this.tokens;
+    if (!this.tokens.expiresIn()) {
+      this.tokens = await this.refresh(this.tokens.refresh_token);
+      if (!this.tokens) {
+        throw new Error('Could not refresh tokens');
+      }
     }
+
+    return this.tokens;
   }
 
   public async getAccessToken(): Promise<string> {
