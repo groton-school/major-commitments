@@ -1,0 +1,4 @@
+.*
+/eslint.config.mjs
+/infra/
+/node_modules/

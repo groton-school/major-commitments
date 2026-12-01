@@ -1,9 +1,9 @@
 .env
-.env.*
-/out/
-**/.next/
-**/.turbo/
-**/build/
-**/dist/
-**/next-env.d.ts
-**/node_modules/
+!.env.example
+**/.terraform/
+/.next/
+/next-env.d.ts
+/node_modules/
+*.log
+*.tfstate
+*.tfstate.*

@@ -12,5 +12,3 @@ publicHoistPattern:
   - '*eslint*'
   - '@commitlint/*'
   - commit-and-tag-version
-packages:
-  - packages/*
